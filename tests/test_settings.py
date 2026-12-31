@@ -3,13 +3,13 @@ from pydantic import ValidationError
 
 import pytest
 
-from app.config import Settings
+from src.app.config.settings import Settings
 
 
 def test_defaults() -> None:
     settings = Settings()
     assert settings.model_name == "qwen3-0.6b"
-    assert settings.golden_path == "eval/golden.json"
+    assert settings.golden_path == "eval/golden.yaml"
     assert settings.max_steps == 5
 
 def test_env_override(monkeypatch: pytest.MonkeyPatch) -> None:
