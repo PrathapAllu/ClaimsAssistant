@@ -18,3 +18,8 @@ class TokenCounter:
         out_price: float,
     ) -> float:
         return (input_tokens * in_price + output_tokens * out_price) / 1_000_000
+
+    def check_context(self, input_tokens: int, max_output: int, limit: int) -> None:
+        total = input_tokens + max_output
+        if total > limit:
+            raise ValueError(f"Context window exceeded: {total} > {limit}")
