@@ -8,4 +8,6 @@ class Settings(BaseSettings):
     max_retries: int = 3
     base_delay_s: float = 1.0
     max_pdf_mb: int = 10
+    chunk_max_chars: int = 800
+    chunk_overlap: int = 100
     model_config = {"env_prefix": "CLAIMS_"}
