@@ -1,6 +1,9 @@
 import re
 from typing import Literal
+
 from pydantic import BaseModel
+
+from src.app.config.settings import Settings
 
 
 def _to_blocks(markdown: str) -> list[tuple[int, str, str, str]]:
@@ -46,6 +49,72 @@ def _to_blocks(markdown: str) -> list[tuple[int, str, str, str]]:
 
     flush_block()
     return blocks
+
+
+class Chunker:
+    def __init__(self, settings: Settings) -> None:
+        self.settings = settings
+
+    def chunk(self, markdown: str, doc_id: str) -> list["Chunk"]:
+        max_chars = self.settings.chunk_max_chars
+        if max_chars <= 0:
+            raise ValueError("chunk_max_chars must be positive")
+
+        chunks: list[Chunk] = []
+        current_texts: list[str] = []
+        current_page = 1
+        current_section = ""
+
+        def flush_chunk() -> None:
+            if not current_texts:
+                return
+
+            index = len(chunks) + 1
+            chunks.append(
+                Chunk(
+                    chunk_id=f"{doc_id}-{index:03d}",
+                    document_id=doc_id,
+                    page=current_page,
+                    section=current_section,
+                    text="\n\n".join(current_texts),
+                )
+            )
+            current_texts.clear()
+
+        def add_text(page: int, section: str, text: str) -> None:
+            nonlocal current_page, current_section
+
+            if current_texts and section != current_section:
+                flush_chunk()
+
+            candidate = "\n\n".join([*current_texts, text])
+            if current_texts and len(candidate) > max_chars:
+                flush_chunk()
+
+            if not current_texts:
+                current_page = page
+                current_section = section
+            current_texts.append(text)
+
+        for page, section, kind, text in _to_blocks(markdown):
+            if kind != "paragraph" or len(text) <= max_chars:
+                add_text(page, section, text)
+                continue
+
+            sentences = re.split(r"(?<=[.!?])\s+", text)
+            paragraph_part = ""
+            for sentence in sentences:
+                candidate = f"{paragraph_part} {sentence}".strip()
+                if paragraph_part and len(candidate) > max_chars:
+                    add_text(page, section, paragraph_part)
+                    paragraph_part = sentence
+                else:
+                    paragraph_part = candidate
+            if paragraph_part:
+                add_text(page, section, paragraph_part)
+
+        flush_chunk()
+        return chunks
 
 
 class Chunk(BaseModel):
