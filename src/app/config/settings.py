@@ -11,3 +11,5 @@ class Settings(BaseSettings):
     chunk_max_chars: int = 800
     chunk_overlap: int = 100
     model_config = {"env_prefix": "CLAIMS_"}
+    embed_model: str = "fake-hash-v1"
+    embed_dim: int = 64
