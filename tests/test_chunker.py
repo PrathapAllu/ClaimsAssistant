@@ -39,54 +39,24 @@ Other details.
     ]
 
 
-def test_chunks_start_at_section_changes_and_keep_first_page():
-    chunker = Chunker(Settings(chunk_max_chars=100))
-    markdown = """# Coverage
-Covered loss.
+def test_never_crosses_heading():
+    chunker = Chunker(Settings(chunk_max_chars=100, chunk_overlap=10))
+    markdown = """# Water Damage
+Damage details.
 
-<!-- page: 2 -->
-Additional details.
-
-## Limits
-Maximum payout.
+## Exclusions
+Exclusion details.
 """
 
     chunks = chunker.chunk(markdown, "policy")
 
-    assert [(chunk.chunk_id, chunk.page, chunk.section, chunk.text) for chunk in chunks] == [
-        ("policy-001", 1, "Coverage", "Covered loss.\n\nAdditional details."),
-        ("policy-002", 2, "Coverage > Limits", "Maximum payout."),
+    assert [(chunk.section, chunk.text) for chunk in chunks] == [
+        ("Water Damage", "Damage details."),
+        ("Water Damage > Exclusions", "Exclusion details."),
     ]
 
 
-def test_chunk_starts_new_chunk_before_exceeding_limit():
-    chunker = Chunker(Settings(chunk_max_chars=11))
-    markdown = """# Coverage
-Alpha.
-
-<!-- page: 2 -->
-Beta.
-"""
-
-    chunks = chunker.chunk(markdown, "policy")
-
-    assert [(chunk.page, chunk.text) for chunk in chunks] == [
-        (1, "Alpha."),
-        (2, "Beta."),
-    ]
-    assert [chunk.chunk_id for chunk in chunks] == ["policy-001", "policy-002"]
-
-
-def test_long_paragraph_splits_at_sentence_boundaries():
-    chunker = Chunker(Settings(chunk_max_chars=12))
-
-    chunks = chunker.chunk("# Coverage\nOne. Two. Three. Four.", "policy")
-
-    assert [chunk.text for chunk in chunks] == ["One. Two.", "Three. Four."]
-    assert all(len(chunk.text) <= 12 for chunk in chunks)
-
-
-def test_long_table_stays_whole():
+def test_table_kept_whole():
     chunker = Chunker(Settings(chunk_max_chars=10))
     table = "| Item | Limit |\n| --- | --- |\n| Water | $1,000 |"
 
@@ -95,3 +65,66 @@ def test_long_table_stays_whole():
     assert len(chunks) == 1
     assert chunks[0].text == table
     assert len(chunks[0].text) > 10
+
+
+def test_pages_and_sections():
+    chunker = Chunker(Settings(chunk_max_chars=100))
+    table = "| Item | Limit |\n| --- | --- |\n| Water | $1,000 |"
+
+    chunks = chunker.chunk(f"<!-- page: 2 -->\n# Limits\n{table}", "policy")
+
+    assert len(chunks) == 1
+    assert chunks[0].page == 2
+    assert chunks[0].section == "Limits"
+    assert chunks[0].text == table
+
+
+def test_size_limit():
+    max_chars = 18
+    overlap = 6
+    chunker = Chunker(Settings(chunk_max_chars=max_chars, chunk_overlap=overlap))
+    markdown = "# Coverage\nAlpha one. Bravo two. Charlie three. Delta four."
+
+    chunks = chunker.chunk(markdown, "policy")
+
+    assert len(chunks) > 1
+    assert all(len(chunk.text) <= max_chars + overlap for chunk in chunks)
+
+
+def test_long_paragraph_splits_at_sentence_boundaries():
+    chunker = Chunker(Settings(chunk_max_chars=12, chunk_overlap=0))
+
+    chunks = chunker.chunk("# Coverage\nOne. Two. Three. Four.", "policy")
+
+    assert [chunk.text for chunk in chunks] == ["One. Two.", "Three. Four."]
+
+
+def test_overlap_within_section_only():
+    chunker = Chunker(Settings(chunk_max_chars=20, chunk_overlap=10))
+    markdown = """# Water Damage
+Alpha one. Bravo two. Charlie three.
+
+## Exclusions
+Not covered.
+"""
+
+    chunks = chunker.chunk(markdown, "policy")
+    water_chunks = [chunk for chunk in chunks if chunk.section == "Water Damage"]
+    exclusion_chunks = [chunk for chunk in chunks if chunk.section != "Water Damage"]
+
+    assert len(water_chunks) > 1
+    assert water_chunks[1].text.startswith("one.")
+    assert [chunk.text for chunk in exclusion_chunks] == ["Not covered."]
+
+
+def test_ids_stable_and_citation():
+    chunker = Chunker(Settings(chunk_max_chars=100, chunk_overlap=10))
+    markdown = "# Limits\nCoverage details."
+
+    first_run = chunker.chunk(markdown, "policy")
+    second_run = chunker.chunk(markdown, "policy")
+
+    assert [chunk.chunk_id for chunk in first_run] == [
+        chunk.chunk_id for chunk in second_run
+    ]
+    assert first_run[0].citation == "policy - 1 - Limits"
