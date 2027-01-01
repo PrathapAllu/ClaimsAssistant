@@ -1,49 +1,49 @@
 - id: q1
   question: "Is water damage from a burst pipe covered?"
-  expected_answer: "Yes, sudden and accidental pipe bursts are covered. Gradual leaks, seepage, or lack of maintenance are typically excluded."
-  source: "Policy section 4.2 - Water Damage"
+  expected_answer: "Yes. Sudden, accidental burst-pipe water damage is covered when reasonable care was taken. Gradual leaks, lack of maintenance, and owner negligence are excluded."
+  source: "Water Damage > Coverage; Water Damage > Exclusions"
 
 - id: q2
   question: "Does my homeowners policy cover flood damage?"
-  expected_answer: "No. Standard homeowners policies exclude flood. A separate flood insurance policy is required."
-  source: "Policy section 5.1 - Exclusions"
+  expected_answer: "No. Flood damage is excluded from the standard policy; separate flood insurance is required."
+  source: "Flood Exclusion"
 
 - id: q3
   question: "Are roof leaks from normal wear and tear covered?"
-  expected_answer: "No. Damage caused by age, deterioration, or lack of maintenance is not covered. Only sudden and accidental damage is eligible."
-  source: "Policy section 5.3 - Wear and Tear Exclusion"
+  expected_answer: "No. Roof leaks caused by worn shingles and poor maintenance are excluded; separate sudden damage from a covered peril may be covered."
+  source: "Wear and Tear Exclusion"
 
 - id: q4
   question: "Is mold remediation covered after a covered water loss?"
-  expected_answer: "Limited coverage may apply if the mold results directly from a covered peril (e.g., sudden pipe burst). Pre-existing or gradual mold is excluded."
-  source: "Policy section 4.4 - Mold and Fungi"
+  expected_answer: "Limited mold coverage may apply when it directly results from a promptly reported, sudden covered water loss. Pre-existing or gradual-leak mold is excluded."
+  source: "Mold and Fungi"
 
 - id: q5
   question: "Does the policy cover damage from a tree falling on my house during a storm?"
-  expected_answer: "Yes, windstorm and fallen tree damage to the dwelling is typically covered under the dwelling coverage section."
-  source: "Policy section 3.1 - Dwelling Coverage"
+  expected_answer: "Yes. Windstorm and a storm-felled tree striking the home are covered, subject to the dwelling limit and deductible."
+  source: "Dwelling Coverage"
 
 - id: q6
   question: "Are personal belongings covered if stolen from my car?"
-  expected_answer: "Limited coverage may apply under personal property, but many policies have lower limits or require the vehicle to be locked. Check specific limits and conditions."
-  source: "Policy section 3.3 - Personal Property"
+  expected_answer: "Theft from a locked car may be covered under personal-property limits; the car itself is not. Theft from an unlocked car is excluded."
+  source: "Personal Property"
 
 - id: q7
   question: "Is earthquake damage covered under a standard homeowners policy?"
-  expected_answer: " "
-  source: "Policy section 5.1 - Exclusions"
+  expected_answer: "No. Earthquake and earth-movement damage are excluded; separate earthquake coverage is required."
+  source: "Earthquake Exclusion"
 
 - id: q8
   question: "What is the deductible for a claim involving fire damage?"
-  expected_answer: "The standard policy deductible applies (commonly $1,000 or the amount stated on the declarations page) unless a different deductible is specified for certain perils."
-  source: "Declarations Page & Policy section 2.1 - Deductibles"
+  expected_answer: "The standard deductible is $1,000 unless the declarations state another amount or a separate peril deductible."
+  source: "Deductibles"
 
 - id: q9
   question: "Are temporary living expenses covered if my home becomes uninhabitable after a flood?"
-  expected_answer: "No. Flood is excluded under a standard homeowners policy, so Additional Living Expense / Loss of Use does not apply. Separate flood insurance is required."
-  source: "Policy section 5.1 - Exclusions & section 3.4 - Loss of Use"
+  expected_answer: "No. Flood-related displacement and extra living costs are excluded; separate flood insurance is required."
+  source: "Flood Exclusion > Additional Living Expenses"
 
 - id: q10
   question: "Does the policy cover damage caused by a plumbing backup from the sewer line?"
-  expected_answer: "No. Sewer and drain backup is excluded under the base policy. Coverage is only available if the optional water backup endorsement has been added."
-  source: "Policy section 5.2 - Water Backup Exclusion"
+  expected_answer: "No. Sewer, drain, or sump backup is excluded unless the optional water-backup endorsement is listed in the declarations."
+  source: "Water Backup Exclusion"
