@@ -11,6 +11,7 @@ class Block(BaseModel):
 
 
 class PdfParser:
+    """ Azure Document Intelligence mimicer """
     def __init__(self, settings) -> None:
         self.settings = settings
 
